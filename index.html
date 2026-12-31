@@ -111,9 +111,9 @@ h2{font:700 2.15rem 'Caveat';color:#604b83;margin:4px 0}
   <section class="section">
     <div class="section-head"><div class="kicker">little snapshots</div><h2>A few of my favourites 📸</h2><div class="subtext">A tiny gallery of moments worth keeping.</div></div>
     <div class="gallery">
-      <figure class="photo"><div class="frame"><img src="Eyes.jpeg" alt="A favourite memory" onerror="this.outerHTML='🌷'"></div><figcaption>that rooftop evening</figcaption></figure>
-      <figure class="photo"><div class="frame"><img src="Both.jpeg" alt="A silly moment together" onerror="this.outerHTML='🧸'"></div><figcaption>us being idiots</figcaption></figure>
-      <figure class="photo"><div class="frame"><img src="Smile.jpeg" alt="A favourite smile" onerror="this.outerHTML='💗'"></div><figcaption>your favourite smile</figcaption></figure>
+      <figure class="photo"><div class="frame"><img src="Eyes.jpeg" alt="A favourite memory" onerror="console.error('Missing image:',this.src);this.outerHTML='🌷'"></div><figcaption>that rooftop evening</figcaption></figure>
+      <figure class="photo"><div class="frame"><img src="Both.jpeg" alt="A silly moment together" onerror="console.error('Missing image:',this.src);this.outerHTML='🧸'"></div><figcaption>us being idiots</figcaption></figure>
+      <figure class="photo"><div class="frame"><img src="Smile.jpeg" alt="A favourite smile" onerror="console.error('Missing image:',this.src);this.outerHTML='💗'"></div><figcaption>your favourite smile</figcaption></figure>
     </div>
     <p class="subtext" style="text-align:center;margin-top:18px">♡ replace these with your favourite photos</p>
   </section>
@@ -135,25 +135,25 @@ h2{font:700 2.15rem 'Caveat';color:#604b83;margin:4px 0}
     <div class="notes">
       <div class="note" data-flip>
         <div class="note-inner">
-          <div class="note-face note-front"><img src="Smile.jpeg" alt="" style="object-position:center" onerror="this.outerHTML='<span class=ph>📸</span>'"><div class="tapme">tap me</div></div>
+          <div class="note-face note-front"><img src="Smile.jpeg" alt="" style="object-position:center" onerror="console.error('Missing image:',this.src);this.outerHTML='<span class=&quot;ph&quot;>📸</span>'"><div class="tapme">tap me</div></div>
           <div class="note-face note-back">you make ordinary days feel a little magical ✨</div>
         </div>
       </div>
       <div class="note" data-flip>
         <div class="note-inner">
-          <div class="note-face note-front"><img src="Kamar.jpeg" alt="" style="object-position:center" onerror="this.outerHTML='<span class=ph>📸</span>'"><div class="tapme">tap me</div></div>
+          <div class="note-face note-front"><img src="Kamar.jpeg" alt="" style="object-position:center" onerror="console.error('Missing image:',this.src);this.outerHTML='<span class=&quot;ph&quot;>📸</span>'"><div class="tapme">tap me</div></div>
           <div class="note-face note-back">your smile is still one of my favourite views</div>
         </div>
       </div>
       <div class="note" data-flip>
         <div class="note-inner">
-          <div class="note-face note-front"><img src="kiss.jpeg" alt="" style="object-position:bottom" onerror="this.outerHTML='<span class=ph>📸</span>'"><div class="tapme">tap me</div></div>
+          <div class="note-face note-front"><img src="kiss.jpeg" alt="" style="object-position:bottom" onerror="console.error('Missing image:',this.src);this.outerHTML='<span class=&quot;ph&quot;>📸</span>'"><div class="tapme">tap me</div></div>
           <div class="note-face note-back">i'd choose you in a thousand little moments</div>
         </div>
       </div>
       <div class="note" data-flip>
         <div class="note-inner">
-          <div class="note-face note-front"><img src="rose.jpeg" alt="" style="object-position:bottom" onerror="this.outerHTML='<span class=ph>📸</span>'"><div class="tapme">tap me</div></div>
+          <div class="note-face note-front"><img src="rose.jpeg" alt="" style="object-position:bottom" onerror="console.error('Missing image:',this.src);this.outerHTML='<span class=&quot;ph&quot;>📸</span>'"><div class="tapme">tap me</div></div>
           <div class="note-face note-back">to be continued in 2027… 🌸</div>
         </div>
       </div>
@@ -191,8 +191,10 @@ document.querySelectorAll('.note[data-flip]').forEach(card=>{
 });
 const song=document.getElementById('song'),playBtn=document.getElementById('playBtn'),status=document.getElementById('songStatus'),progress=document.getElementById('progress');
 playBtn.addEventListener('click',async()=>{
-  if(song.paused){try{await song.play()}catch(e){status.textContent='Add your-song.mp3 beside this HTML file';}}
-  else song.pause();
+  if(song.paused){
+    try{await song.play()}
+    catch(e){status.textContent='Could not play dil.mp3 — check file or tap again';}
+  }else song.pause();
 });
 song.addEventListener('play',()=>{playBtn.textContent='Ⅱ';status.textContent='playing our little memory…'});
 song.addEventListener('pause',()=>{playBtn.textContent='▶️';if(!song.ended)status.textContent='paused for a moment'});
@@ -200,7 +202,10 @@ song.addEventListener('timeupdate',()=>{
   if(song.duration){progress.style.width=(song.currentTime/song.duration*100)+'%';let t=Math.floor(song.currentTime);status.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' / '+Math.floor(song.duration/60)+':'+String(Math.floor(song.duration%60)).padStart(2,'0')}
 });
 song.addEventListener('ended',()=>{playBtn.textContent='▶️';status.textContent='play it again? ♡';progress.style.width='0%'});
-song.addEventListener('error',()=>{status.textContent='add our-song.mp3 to play your song'});
+song.addEventListener('error',()=>{
+  const code=song.error?song.error.code:'unknown';
+  status.textContent=`dil.mp3 failed to load (code ${code})`;
+});
 function floatHeart(){
  const h=document.createElement('span');h.className='heart';h.textContent=['💗','♡','🌸','✨','💕'][Math.floor(Math.random()*5)];
  h.style.left=Math.random()*100+'%';h.style.fontSize=(14+Math.random()*18)+'px';h.style.animationDuration=(7+Math.random()*7)+'s';
